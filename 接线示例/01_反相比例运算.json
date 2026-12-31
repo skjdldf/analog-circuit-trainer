@@ -1,0 +1,81 @@
+{
+  "format": "analogbox-v1",
+  "lesson": "op_inv",
+  "title": "反相比例运算电路",
+  "state": {
+    "wires": [
+      {
+        "a": "DC.OUT1",
+        "b": "R3_10K.a"
+      },
+      {
+        "a": "R3_10K.b",
+        "b": "OA1.2"
+      },
+      {
+        "a": "OA1.2",
+        "b": "R6_20K.a"
+      },
+      {
+        "a": "R6_20K.b",
+        "b": "OA1.6"
+      },
+      {
+        "a": "GND_L",
+        "b": "R4_6K8.a"
+      },
+      {
+        "a": "R4_6K8.b",
+        "b": "OA1.3"
+      },
+      {
+        "a": "OA1.6",
+        "b": "DMM.V"
+      },
+      {
+        "a": "GND_L",
+        "b": "DMM.COM"
+      }
+    ],
+    "power": false,
+    "oaPower": true,
+    "dcPower": true,
+    "supplyVolt": 12,
+    "dc1": {
+      "range": 5,
+      "val": 0.5
+    },
+    "dc2": {
+      "range": 5,
+      "val": 1
+    },
+    "pots": {
+      "POT_100K": 50,
+      "POT_10K": 50,
+      "TOP_POT_100K": 50,
+      "TOP_POT_10K": 50,
+      "TOP_POT_1K": 50
+    },
+    "fg": {
+      "on": false,
+      "wave": "sine",
+      "freq": 500,
+      "ampMode": "vpp",
+      "amp": 1,
+      "offset": 0
+    },
+    "dmm": {
+      "mode": "dcv"
+    },
+    "osc": {
+      "ch1On": true,
+      "ch2On": true,
+      "ch1Scale": 1,
+      "ch2Scale": 1,
+      "ch1Cpl": "DC",
+      "ch2Cpl": "DC",
+      "timeDiv": 0.0005,
+      "running": true
+    }
+  }
+}

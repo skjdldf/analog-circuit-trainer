@@ -1,0 +1,117 @@
+{
+  "format": "analogbox-v1",
+  "lesson": "app_sqtri_100n",
+  "title": "方波—三角波产生器（图 12-2 ①）",
+  "state": {
+    "wires": [
+      {
+        "a": "GND_L",
+        "b": "OA1.2"
+      },
+      {
+        "a": "OA1.6",
+        "b": "R10_1K.a"
+      },
+      {
+        "a": "R10_1K.b",
+        "b": "DZ1_5V1.k"
+      },
+      {
+        "a": "DZ1_5V1.a",
+        "b": "DZ2_5V1.a"
+      },
+      {
+        "a": "DZ2_5V1.k",
+        "b": "GND_L"
+      },
+      {
+        "a": "R10_1K.b",
+        "b": "R6_20K.a"
+      },
+      {
+        "a": "R6_20K.b",
+        "b": "OA1.3"
+      },
+      {
+        "a": "OA2.6",
+        "b": "R3_10K.a"
+      },
+      {
+        "a": "R3_10K.b",
+        "b": "OA1.3"
+      },
+      {
+        "a": "R10_1K.b",
+        "b": "POT_10K.0"
+      },
+      {
+        "a": "POT_10K.w",
+        "b": "OA2.2"
+      },
+      {
+        "a": "OA2.2",
+        "b": "C1_100N.a"
+      },
+      {
+        "a": "C1_100N.b",
+        "b": "OA2.6"
+      },
+      {
+        "a": "GND_L",
+        "b": "OA2.3"
+      },
+      {
+        "a": "R10_1K.b",
+        "b": "OSC.CH1"
+      },
+      {
+        "a": "OA2.6",
+        "b": "OSC.CH2"
+      },
+      {
+        "a": "GND_L",
+        "b": "OSC.GND"
+      }
+    ],
+    "power": false,
+    "oaPower": true,
+    "dcPower": true,
+    "supplyVolt": 12,
+    "dc1": {
+      "range": 5,
+      "val": 0.5
+    },
+    "dc2": {
+      "range": 5,
+      "val": 1
+    },
+    "pots": {
+      "POT_100K": 50,
+      "POT_10K": 100,
+      "TOP_POT_100K": 50,
+      "TOP_POT_10K": 50,
+      "TOP_POT_1K": 50
+    },
+    "fg": {
+      "on": false,
+      "wave": "sine",
+      "freq": 500,
+      "ampMode": "vpp",
+      "amp": 1,
+      "offset": 0
+    },
+    "dmm": {
+      "mode": "dcv"
+    },
+    "osc": {
+      "ch1On": true,
+      "ch2On": true,
+      "ch1Scale": 5,
+      "ch2Scale": 2,
+      "ch1Cpl": "DC",
+      "ch2Cpl": "DC",
+      "timeDiv": 0.0005,
+      "running": true
+    }
+  }
+}

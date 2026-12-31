@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; object-src 'none'">
+<title>模拟电子技术实验箱 · 考前模拟离线整合版</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M5 7v18l16-9z"/>
+      <path d="M1 12h4M1 20h4M21 16h4M25 16c1.5-5 4.5-5 6 0"/>
+    </svg>
+    <h1>模拟电子技术实验箱</h1>
+    <span>考前模拟</span>
+  </div>
+  <div class="view-switch" role="group" aria-label="切换实验视图">
+    <button type="button" id="viewFull" data-view="full" aria-current="page">实物整盘</button>
+    <button type="button" id="viewFocus" data-view="focus">集成运放专项</button>
+  </div>
+  <div class="grow"></div>
+  <button id="btnPinout" title="芯片引脚与实验原理"><i data-i="book"></i><span>引脚与原理</span></button>
+  <button id="btnHelp" title="使用说明"><i data-i="help"></i><span>使用说明</span></button>
+  <button id="btnFiles" title="导入或导出接线 JSON"><i data-i="save"></i><span>接线文件</span></button>
+  <button id="power" aria-pressed="false"><i data-i="power"></i><span id="ptxt">电源已关</span><b></b></button>
+</header>
+
+<main id="mainGrid">
+  <section id="workspace">
+    <div class="bar">
+      <select id="lesson" aria-label="选择实验任务"></select>
+      <div class="grow"></div>
+      <button id="branch" aria-pressed="false" title="固定起点连续连接多个终点"><i data-i="branch"></i><span>连续分支</span></button>
+      <button id="undo" title="撤销 Ctrl+Z"><i data-i="undo"></i><span>撤销</span></button>
+      <button id="redo" title="重做 Ctrl+Y" aria-label="重做"><i data-i="redo"></i></button>
+      <button id="fade" aria-pressed="false" title="淡化导线"><i data-i="eye"></i><span>淡线</span></button>
+      <button id="clear" title="清空当前导线"><i data-i="clear"></i><span>清空</span></button>
+      <button id="wireOnly" title="仅载入参考接线（断电）"><i data-i="target"></i><span>一键接线</span></button>
+      <button id="toggleSide" title="展开/收起右侧栏"><i data-i="panel"></i></button>
+    </div>
+
+    <div id="stage">
+      <div id="panel">
+        <img id="photo" alt="模拟电子技术实验箱实物整盘" draggable="false">
+        <svg id="boardSvg" xmlns="http://www.w3.org/2000/svg" aria-label="模拟电路接线面板"></svg>
+      </div>
+      <div id="viewBadge">实物整盘 · 双视图独立保存</div>
+      <div id="notice" hidden></div>
+      <div id="zoomTools">
+        <button id="zOut" title="缩小">−</button>
+        <button id="fit" title="适应全盘">100%</button>
+        <button id="zIn" title="放大">＋</button>
+        <span></span>
+        <button id="zFull" title="复原全盘"><i data-i="fit"></i>全盘</button>
+      </div>
+    </div>
+
+    <div class="status">
+      <i data-i="cursor"></i>
+      <span id="status" role="status">单击两个接线孔连线；已接孔可继续分支。</span>
+      <button id="connections" hidden>本孔接线</button>
+      <button id="cancel" hidden>取消</button>
+      <div class="grow"></div>
+      <b id="numWires">0 根</b>
+      <button id="wList" class="link">导线清单</button>
+    </div>
+
+    <!-- Docked RIGOL DS1052D Dual-Trace Oscilloscope -->
+    <section id="scopeDock">
+      <div class="scope-head">
+        <span class="scope-brand">RIGOL</span>
+        <span class="scope-model">DS1052D 双踪数字示波器</span>
+        <span id="scopeFreqBadge" class="badge ok">Trig · — Hz</span>
+        <div class="grow"></div>
+        <button id="btnToggleScope" class="link">收起/展开示波器</button>
+      </div>
+      <div class="scope-body">
+        <div class="scope-screen-wrap">
+          <canvas id="scopeCanvas" width="840" height="220"></canvas>
+          <div class="scope-meas" id="scopeMeas">
+            <span class="c1">CH1: —</span>
+            <span class="c2">CH2: —</span>
+            <span class="ph">Δφ: —</span>
+          </div>
+        </div>
+        <div class="scope-ctrl">
+          <div class="row">
+            <button id="btnAuto" class="grow">AUTO 自动</button>
+            <button id="btnRun" class="grow">RUN</button>
+          </div>
+          <div class="row">
+            <span class="lbl lbl-ch1">CH1</span>
+            <select id="ch1Scale" aria-label="CH1 垂直档位" class="grow">
+              <option value="0.2">0.2 V/div</option>
+              <option value="0.5">0.5 V/div</option>
+              <option value="1" selected>1 V/div</option>
+              <option value="2">2 V/div</option>
+              <option value="5">5 V/div</option>
+            </select>
+            <button id="ch1Cpl" title="CH1 耦合方式">DC</button>
+          </div>
+          <div class="row">
+            <span class="lbl lbl-ch2">CH2</span>
+            <select id="ch2Scale" aria-label="CH2 垂直档位" class="grow">
+              <option value="0.2">0.2 V/div</option>
+              <option value="0.5">0.5 V/div</option>
+              <option value="1" selected>1 V/div</option>
+              <option value="2">2 V/div</option>
+              <option value="5">5 V/div</option>
+            </select>
+            <button id="ch2Cpl" title="CH2 耦合方式">DC</button>
+          </div>
+          <div class="row">
+            <span class="lbl lbl-tm">TIME</span>
+            <select id="timeDiv" aria-label="水平时基" class="grow">
+              <option value="0.0001">100 μs/div</option>
+              <option value="0.00025">250 μs/div</option>
+              <option value="0.0005" selected>500 μs/div</option>
+              <option value="0.001">1 ms/div</option>
+              <option value="0.002">2 ms/div</option>
+              <option value="0.005">5 ms/div</option>
+              <option value="0.01">10 ms/div</option>
+              <option value="0.02">20 ms/div</option>
+            </select>
+          </div>
+          <div class="row">
+            <button id="btnXY" aria-pressed="false" class="grow">Y-T 时域</button>
+            <button id="btnCh1En" aria-pressed="true">CH1</button>
+            <button id="btnCh2En" aria-pressed="true">CH2</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <aside>
+    <div id="switchView">
+      <button data-tab="guide" class="chosen">实验向导</button>
+      <button data-tab="inst">仪器面板</button>
+      <button data-tab="data">测量表与记录</button>
+    </div>
+    <div id="scroller">
+      <!-- Tab 1: Guide -->
+      <div id="tab-guide">
+        <div class="part">
+          <div class="row between">
+            <h2 id="goalTitle">反相比例运算电路</h2>
+            <button class="link" id="btnNets">接线表</button>
+          </div>
+          <p id="goalDesc"></p>
+          <div id="formulaBox" class="formula-box"></div>
+          <div id="schemWrap" class="schem-wrap"></div>
+          <div id="stepBox">
+            <div class="row between" style="font-size:12px;color:var(--muted)">
+              <span id="nextText">下一根</span>
+              <b id="progressText" style="color:var(--main)">0 / 0</b>
+            </div>
+            <div class="track"><b id="progressBar"></b></div>
+            <div id="pair">—</div>
+          </div>
+          <div class="two">
+            <button id="btnLocate"><i data-i="target"></i>逐根提示</button>
+            <button id="btnDemo" class="primary"><i data-i="play"></i>一键演示</button>
+          </div>
+        </div>
+
+        <div class="part">
+          <div class="row between">
+            <h2>快速读数一览</h2>
+            <span id="liveBadge" class="badge">电源关闭</span>
+          </div>
+          <div class="fluke-card" style="margin-top:7px">
+            <div class="fluke-top">
+              <span class="fluke-logo">FLUKE 17B</span>
+              <span style="font-size:11px;font-weight:700;color:#2b2304" id="miniDmmMode">DC V</span>
+            </div>
+            <div class="fluke-lcd">
+              <strong id="miniDmmVal">0.000</strong>
+              <span id="miniDmmUnit">V DC</span>
+            </div>
+            <div class="three">
+              <button data-dmm="dcv" aria-pressed="true">DC V</button>
+              <button data-dmm="acv" aria-pressed="false">AC V</button>
+              <button data-dmm="ohm" aria-pressed="false">Ω (断电)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="part">
+          <div class="row between">
+            <h2>接线检查</h2>
+            <button class="link" id="btnProbes">查看电位表</button>
+          </div>
+          <div id="alerts"></div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Instruments -->
+      <div id="tab-inst" hidden>
+        <div class="part">
+          <div class="row between">
+            <h2>实验箱电源 &amp; 直流信号源</h2>
+            <select id="supplySel" aria-label="运放供电电压" style="height:24px;font-size:11.5px;padding:0 4px">
+              <option value="12">±12 V (实验箱)</option>
+              <option value="15">±15 V (教材对照)</option>
+            </select>
+          </div>
+          <div class="two" style="margin-top:6px">
+            <button id="btnOaPwr" aria-pressed="true">运放板电源: 开</button>
+            <button id="btnDcPwr" aria-pressed="true">直流信号源: 开</button>
+          </div>
+
+          <div class="dc-ctrl">
+            <div class="row between">
+              <b>OUT1 直流输出</b>
+              <button id="dc1Range" style="height:22px;font-size:11px;padding:0 6px">±5V 档</button>
+              <input type="number" id="dc1Num" step="0.05" value="0.5">
+            </div>
+            <input type="range" id="dc1Slider" min="-5" max="5" step="0.05" value="0.5">
+            <div class="preset-pills" data-dc="1">
+              <button data-v="-2">-2.0</button><button data-v="-1.5">-1.5</button><button data-v="-1">-1.0</button>
+              <button data-v="-0.5">-0.5</button><button data-v="0">0</button><button data-v="0.5">+0.5</button>
+              <button data-v="1">+1.0</button><button data-v="1.5">+1.5</button>
+            </div>
+          </div>
+
+          <div class="dc-ctrl">
+            <div class="row between">
+              <b>OUT2 直流输出</b>
+              <button id="dc2Range" style="height:22px;font-size:11px;padding:0 6px">±5V 档</button>
+              <input type="number" id="dc2Num" step="0.05" value="1.0">
+            </div>
+            <input type="range" id="dc2Slider" min="-5" max="5" step="0.05" value="1.0">
+            <div class="preset-pills" data-dc="2">
+              <button data-v="-2">-2.0</button><button data-v="-1.5">-1.5</button><button data-v="-1">-1.0</button>
+              <button data-v="-0.5">-0.5</button><button data-v="0">0</button><button data-v="0.5">+0.5</button>
+              <button data-v="1">+1.0</button><button data-v="1.5">+1.5</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="part">
+          <h2>电位器微调（实测阻值）</h2>
+          <div id="potControls"></div>
+        </div>
+
+        <div class="part">
+          <div class="rigol-card">
+            <div class="row between">
+              <span style="font:800 12px var(--mono);color:#143040">RIGOL DG1022Z 函数信号发生器</span>
+              <button id="btnFgOn" aria-pressed="false" style="height:24px;font-size:11.5px;padding:0 8px">Output: OFF</button>
+            </div>
+            <div class="rigol-lcd">
+              <div class="big">
+                <span id="fgLcdFreq">500.0 Hz</span>
+                <span id="fgLcdWave" style="font-size:13px;color:#fff">SINE</span>
+              </div>
+              <div class="sub">
+                <span id="fgLcdAmp">1.000 Vpp</span>
+                <span id="fgLcdOff">偏置 0.00 V</span>
+              </div>
+            </div>
+            <div class="three" style="margin-bottom:6px">
+              <button data-wave="sine" aria-pressed="true">正弦波</button>
+              <button data-wave="square" aria-pressed="false">方波</button>
+              <button data-wave="triangle" aria-pressed="false">三角波</button>
+            </div>
+            <div class="row between" style="margin-bottom:3px">
+              <span>频率 (Hz)</span>
+              <input type="number" id="fgFreqNum" min="5" max="20000" step="1" value="500">
+            </div>
+            <input type="range" id="fgFreqSlider" min="10" max="5000" step="1" value="500">
+            <div class="freq-pills" id="freqPills"></div>
+            <div class="row between" style="margin-top:7px">
+              <button id="fgAmpMode" style="height:24px;font-size:11.5px;padding:0 6px">幅值: Vpp</button>
+              <input type="number" id="fgAmpNum" min="0.05" max="10" step="0.05" value="1.0">
+            </div>
+            <input type="range" id="fgAmpSlider" min="0.05" max="10" step="0.05" value="1.0">
+            <div class="row between" style="margin-top:4px">
+              <span>直流偏置 (V)</span>
+              <input type="number" id="fgOffNum" min="-5" max="5" step="0.1" value="0">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Measurement Table & Log -->
+      <div id="tab-data" hidden>
+        <div class="part">
+          <div class="row between">
+            <h2 id="tableTitle">教材测量记录表</h2>
+            <button class="link" id="btnExportCsv">导出 CSV</button>
+          </div>
+          <div class="two" style="margin:7px 0">
+            <button id="btnCapture">采入当前读数</button>
+            <button id="btnAutoTable" class="primary">一键扫频核对</button>
+          </div>
+          <div id="tableWrap" style="overflow-x:auto"></div>
+        </div>
+        <div class="part">
+          <div class="row between">
+            <h2>操作记录</h2>
+            <button class="link" id="btnClearLog">清空</button>
+          </div>
+          <div class="log-list" id="logList"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<div id="tip" hidden></div>
+<dialog id="dialog">
+  <div class="dialogHead"><h2 id="dialogTitle"></h2><button id="close" aria-label="关闭">×</button></div>
+  <div id="content"></div>
+</dialog>
+<input type="file" id="fileInput" accept=".json,application/json" hidden>
+
+<script>/*__DATA_AND_ENGINE__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>
